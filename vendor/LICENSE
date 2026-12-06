@@ -1,0 +1,8 @@
+min2phase.js is dual-licensed (MIT or GPL-3.0).
+Upstream: https://github.com/cs0x7f/min2phase.js
+Javascript version of Chen Shuang's min2phase (https://github.com/cs0x7f/min2phase),
+an optimized implementation of Herbert Kociemba's two-phase algorithm.
+
+This copy is vendored unmodified under the MIT license option. The MIT license
+text of the upstream project applies; see https://github.com/cs0x7f/min2phase.js
+for the full license texts.
