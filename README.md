@@ -11,21 +11,34 @@ wall for the whole set.
 
 ## How
 
-The driver (`main.ts`, Node 22, no dependencies) runs the vendored, unmodified
-[min2phase.js](https://github.com/cs0x7f/min2phase.js) — Chen Shuang's optimized
-JavaScript implementation of Herbert Kociemba's two-phase algorithm — with a
-deterministic per-cube probe budget of 45,000 probes at maxDepth 21. The budget
-counts search probes, never the wall clock, so two executions on the same set write
-byte-identical outputs (verified on the practice set). A fallback chain keeps the run
-alive on any error: the budgeted search, then the library's default driver, then an
-empty answer.
+The driver (`main.ts` + `driver.ts`, Node 22, no dependencies) runs the vendored,
+unmodified [min2phase.js](https://github.com/cs0x7f/min2phase.js) — Chen Shuang's
+optimized JavaScript implementation of Herbert Kociemba's two-phase algorithm —
+with a deterministic two-rung probe budget:
 
-On the published practice set this entry scores 787,974 of 1,000,000 (practice run of
-the kit's scorer), against the house baseline two-phase 1.0.0 at 585,405.
+1. **First rung** — 40,000 probes at maxDepth 21 for every cube, after `initFull()`
+   builds the complete pruning tables (the library's lazy init builds them only
+   partially, which more than doubles the wall for the same answers).
+2. **Second rung** — 320,000 probes for the first two cubes (in input order) whose
+   first answer came out 19 moves or longer, keeping the shorter of the two answers.
+
+min2phase's probe budget is not monotone in what it finds: different budgets reach
+different corners of the search tree, and a much larger budget often answers a move
+or two shorter. The slot count bounds the wall of the deep rung so the whole set
+stays comfortably inside the 60-second limit.
+
+Every rung counts probes, never the wall clock, so two executions on the same set
+write byte-identical outputs (verified on the practice set). A fallback chain keeps
+the run alive on any error: the budgeted search, then the library's default driver,
+then an empty answer.
+
+On the published practice set this entry scores 793,668 of 1,000,000 (practice run
+of the kit's scorer), against the house baseline two-phase 1.0.0 at 585,405.
 
 ## Layout
 
 - `main.ts` — the entrypoint the grader runs
+- `driver.ts` — the two-rung budget ladder
 - `vendor/min2phase.js` — the vendored solver (MIT or GPL-3.0, unmodified; see
   `vendor/LICENSE`)
 - `LICENSE` — MIT
