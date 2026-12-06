@@ -22,6 +22,7 @@ import { createRequire } from 'node:module';
 const require_ = createRequire(import.meta.url);
 const min2phase = require_('./vendor/min2phase.js') as {
   solve: (facelets: string, maxDepth?: number) => string;
+  initFull: () => void;
   Search: new () => {
     solution: (
       facelets: string,
@@ -33,11 +34,16 @@ const min2phase = require_('./vendor/min2phase.js') as {
   };
 };
 
+// Build the full pruning tables before any search. The library's lazy init builds them only
+// partially (PARTIAL_INIT_LEVEL 2), and a search on partial tables probes far more nodes for
+// the same budget — more than twice the wall for the same answers. initFull takes ~0.4 s.
+min2phase.initFull();
+
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 /** Probes per cube: one run of ten cubes stays well inside the 60 s wall on a single CPU. */
-const PROBE_BUDGET = 45000;
+const PROBE_BUDGET = 40000;
 /** The longest solution this entry will hunt for; min2phase's default answers stay under 21. */
 const MAX_DEPTH = 21;
 
@@ -55,8 +61,6 @@ function solveFacelets(facelets: string): string {
   }
   return solution.trim();
 }
-
-min2phase; // (type-only import shape kept; the module is used via require_ above)
 
 function main(): void {
   const ids = readdirSync(I).sort();
